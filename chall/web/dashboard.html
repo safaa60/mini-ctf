@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intranet Compta&amp;Co · Tableau de bord</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11h-5v-6H9v6z" fill="#fff"/></svg> Compta&amp;Co · Intranet <small>v1.4.2</small></div>
+<div class="box wide" id="app"></div>
+<script src="intranet.js"></script>
+<script>
+(function () {
+  var app = document.getElementById('app'), s = getSession();
+  if (!s || !s.user) {
+    app.innerHTML = '<p>' + T('nos') + '</p><a href="index.html' + location.hash + '">' + T('back') + '</a>';
+    return;
+  }
+  var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var h = '<h1>' + T('hello') + ' ' + esc(s.user) + '</h1><p>' + T('role') + ' : <b>' + esc(s.role) + '</b></p>' +
+    '<div class="tiles"><div class="tile">' + T('inv') + '<b>142</b></div><div class="tile">' + T('late') + '<b>9</b></div></div>' +
+    '<h1 style="font-size:16px;margin-top:18px">' + T('adm') + '</h1>';
+  if (s.role === 'admin') {
+    // Le coffre est chiffré avec le nom du rôle. Sécurité maximale. (non)
+    var v = '511c3e120d515406585d3e095d071d15571f365f123b590d03500a10', k = s.role, out = '';
+    for (var i = 0; i < v.length; i += 2) out += String.fromCharCode(parseInt(v.substr(i, 2), 16) ^ k.charCodeAt((i / 2) % k.length));
+    h += '<div class="ok">' + T('grant') + '<br><span class="flag">' + esc(out) + '</span></div>';
+  } else {
+    h += '<div class="lock">' + T('deny') + '</div>';
+  }
+  h += '<p style="margin-top:18px"><a href="#" id="out">' + T('out') + '</a></p>';
+  app.innerHTML = h;
+  document.getElementById('out').onclick = function (e) {
+    e.preventDefault();
+    document.cookie = 'session=; max-age=0; path=' + PATH;
+    location.href = 'index.html' + location.hash;
+  };
+})();
+</script>
+</body>
+</html>

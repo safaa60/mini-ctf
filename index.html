@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini CTF : 5 challenges de hacking dans le navigateur</title>
+<meta name="description" content="Un mini CTF jouable dans le navigateur : web, crypto, stéganographie, forensics réseau et reverse. Indices, score, classement et certificat à partager. Rien à installer.">
+<meta property="og:title" content="Mini CTF : 5 challenges de hacking, rien à installer">
+<meta property="og:description" content="Web, crypto, stégano, forensics, reverse. Trouve les 5 flags, récupère ton certificat.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://safaa60.github.io/mini-ctf/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0a12">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#" id="homeA" aria-label="Accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ffcf3f"/><path d="M10 26V6" stroke="#0b0a12" stroke-width="2.8" stroke-linecap="round"/><path d="M11 7h12l-3 4.5 3 4.5H11z" fill="#0b0a12"/></svg><span><b data-brand>0xSheets</b> <span>mini CTF</span></span></a>
+  <div id="hud" class="hud" hidden>
+    <span class="hp"><i data-i="hud_player"></i><b id="hudName"></b></span>
+    <span class="hs"><i data-i="hud_score"></i><b id="hudScore">0</b></span>
+    <span class="hf"><i data-i="hud_flags"></i><b id="hudFlags">0/5</b></span>
+    <span class="ht"><i data-i="hud_time"></i><b id="hudTime">00:00</b></span>
+  </div>
+  <button id="langBtn" class="ghost sm" type="button">EN</button>
+</header>
+
+<main>
+<section class="band hero" id="home">
+  <div class="intro">
+    <p class="kicker"><span class="blink"></span><span data-i="kicker"></span></p>
+    <h1 data-i="title"></h1>
+    <p class="lede" data-i="lede"></p>
+    <form id="startF" class="start">
+      <label for="pseudo" data-i="pseudo_lbl"></label>
+      <div class="row">
+        <input id="pseudo" maxlength="20" autocomplete="nickname" spellcheck="false" data-ph="pseudo_ph" required>
+        <button class="btn" type="submit"><span data-i="start"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <p id="resume" class="resume" hidden></p>
+    </form>
+    <ul class="rules">
+      <li data-i="rule1" data-html></li><li data-i="rule2" data-html></li><li data-i="rule3" data-html></li><li data-i="rule4" data-html></li>
+    </ul>
+  </div>
+  <aside class="term" aria-hidden="true">
+    <div class="tbar"><i></i><i></i><i></i><span>root@0xsheets:~/ctf</span></div>
+    <pre id="termTxt"></pre>
+  </aside>
+</section>
+
+<section class="band" id="board">
+  <div class="bhead">
+    <div><h2 class="sec" data-i="board_h"></h2><p class="sub" data-i="board_p"></p></div>
+    <div class="prog"><div class="pbar"><i id="progBar"></i></div><small id="progTxt"></small></div>
+  </div>
+  <div id="cards" class="cards"></div>
+</section>
+
+<section class="band chal" id="chal" hidden>
+  <button id="backBtn" class="link back" type="button" data-i="back"></button>
+  <div class="chead2">
+    <span id="cTag" class="ctag"></span>
+    <h2 id="cTitle"></h2>
+    <span id="cMeta" class="cmeta"></span>
+  </div>
+  <div class="cgrid">
+    <div class="cleft">
+      <article class="card brief">
+        <h3 data-i="story_h"></h3>
+        <p id="cStory"></p>
+        <p class="goal"><b data-i="goal_h"></b> <span id="cGoal"></span></p>
+        <div id="cFiles" class="files"></div>
+      </article>
+      <article class="card">
+        <h3 data-i="hints_h"></h3>
+        <p class="sub" data-i="hints_p"></p>
+        <div id="cHints" class="hints"></div>
+      </article>
+      <form id="flagF" class="card flagf">
+        <label for="flagIn" data-i="flag_lbl"></label>
+        <div class="row">
+          <input id="flagIn" spellcheck="false" autocomplete="off" placeholder="0xS{...}">
+          <button class="btn" type="submit" data-i="flag_go"></button>
+        </div>
+        <p id="flagMsg" class="fmsg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="cright">
+      <article class="card play">
+        <div class="phead"><h3 id="pTitle"></h3><div id="pTools" class="ptools"></div></div>
+        <div id="pBody"></div>
+      </article>
+      <details class="card atelier" id="atelier">
+        <summary><h3 data-i="at_h"></h3><span class="sub" data-i="at_p"></span></summary>
+        <div class="atgrid">
+          <div>
+            <p class="lbl" data-i="at_in"></p>
+            <textarea id="atIn" rows="4" spellcheck="false"></textarea>
+            <p class="lbl" data-i="at_ops"></p>
+            <div id="atOps" class="ops"></div>
+            <p class="lbl" data-i="at_recipe"></p>
+            <div id="atRecipe" class="recipe"></div>
+          </div>
+          <div>
+            <div class="outhead"><p class="lbl" data-i="at_out"></p><div class="chips" role="group"><button type="button" data-view="txt" class="on" data-i="at_txt"></button><button type="button" data-view="hex" data-i="at_hex"></button></div></div>
+            <pre id="atOut" class="code out"></pre>
+            <button id="atCopy" class="ghost sm" type="button" data-i="copy_out"></button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="band score" id="score">
+  <div class="sgrid">
+    <article class="card">
+      <div class="chead"><div><h2 class="sec" data-i="lb_h"></h2><p class="sub" data-i="lb_p"></p></div></div>
+      <div class="tablewrap"><table class="lb"><thead><tr><th>#</th><th data-i="th_player"></th><th data-i="th_flags"></th><th data-i="th_hints" class="num"></th><th data-i="th_time" class="num"></th><th data-i="th_score" class="num"></th></tr></thead><tbody id="lbBody"></tbody></table></div>
+      <div class="btns"><button id="newRun" class="ghost sm" type="button" data-i="new_run"></button><button id="wipe" class="link" type="button" data-i="wipe"></button></div>
+    </article>
+    <article class="card certc">
+      <h2 class="sec" id="certH"></h2>
+      <p class="sub" id="certP"></p>
+      <div class="cardwrap"><canvas id="cert" width="1080" height="1350" hidden></canvas><img id="certImg" alt="" width="1080" height="1350"></div>
+      <div class="btns">
+        <a id="dl" class="btn" download="mini-ctf-certificat.png" href="#"><span data-i="dl"></span></a>
+        <button id="shareBtn" class="ghost" type="button" data-i="share_btn"></button>
+        <button id="copyBtn" class="ghost" type="button" data-i="copy"></button>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="band protect">
+  <h2 class="sec" data-i="shop_sec"></h2>
+  <p class="sub" data-i="shop_sec_p"></p>
+  <div class="offers">
+    <article class="offer freeoffer">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="5" fill="#ffcf3f" opacity=".16"/><rect x="6" y="9" width="36" height="30" rx="5" fill="none" stroke="#ffcf3f" stroke-width="2.5"/><path d="M13 20l6 5-6 5M23 31h11" fill="none" stroke="#ffcf3f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h3 data-i="free_h"></h3><p data-i="free_d"></p>
+      <div class="ofoot"><span><b data-brand>0xSheets</b> <small data-i="free_price"></small></span><a id="freeA" class="btn sm" target="_blank" rel="noopener" href="#"><span data-i="free_cta"></span></a></div>
+    </article>
+    <article class="offer shop">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="26" height="34" rx="3" fill="#a98bff" opacity=".16"/><rect x="14" y="10" width="26" height="34" rx="3" fill="#13111e" stroke="#a98bff" stroke-width="2.5"/><path d="M19 19h16M19 25h16M19 31h10" stroke="#a98bff" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <h3 data-i="shop_h"></h3><p data-i="shop_d"></p>
+      <ul class="inc"><li>Privesc Linux</li><li>Privesc Windows</li><li>Web / OWASP</li><li>Active Directory</li><li>Recon / Nmap</li></ul>
+      <div class="ofoot"><span><b data-brand>0xSheets</b> <small id="price"></small></span><a id="shopA" class="btn sm" target="_blank" rel="noopener" href="#"><span data-i="shop_cta"></span></a></div>
+    </article>
+  </div>
+</section>
+</main>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<canvas id="fx" class="fx" aria-hidden="true"></canvas>
+
+<footer class="band foot">
+  <p data-i="foot_priv"></p>
+  <p data-i="foot_fair"></p>
+  <p class="links"><a id="srcA" href="#" target="_blank" rel="noopener" data-i="source"></a> · <span data-i="by"></span> <a id="authA" href="#" target="_blank" rel="noopener" data-brand>0xSheets</a></p>
+</footer>
+
+<script src="config.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/tools.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
