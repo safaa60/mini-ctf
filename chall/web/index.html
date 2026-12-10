@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intranet Compta&amp;Co</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11h-5v-6H9v6z" fill="#fff"/></svg> Compta&amp;Co · Intranet <small>v1.4.2</small></div>
+<div class="box">
+  <h1 data-t="h">Connexion</h1>
+  <p data-t="p">Espace réservé aux employés.</p>
+  <form id="f" autocomplete="off">
+    <label for="u" data-t="u">Identifiant</label><input id="u" name="u">
+    <label for="pw" data-t="pw">Mot de passe</label><input id="pw" name="pw" type="password">
+    <button data-t="go">Se connecter</button>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+<!-- Compte de test pour la recette : guest / guest
+     TODO (Kevin) : supprimer avant la mise en prod !!! -->
+<p class="foot">© 2026 Compta&amp;Co · <span data-t="it">Support IT : poste 4012</span></p>
+<script src="intranet.js"></script>
+<script>
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var u = document.getElementById('u').value.trim(), p = document.getElementById('pw').value;
+  if (u === 'guest' && p === 'guest') {
+    // Session « signée »… enfin presque.
+    setSession({ user: 'guest', role: 'employee' });
+    location.href = 'dashboard.html' + location.hash;
+  } else {
+    document.getElementById('err').textContent = T('bad');
+  }
+});
+</script>
+</body>
+</html>
